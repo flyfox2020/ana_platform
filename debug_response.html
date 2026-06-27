@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>财务数据分析</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#36CFC9',
+                        success: '#52C41A',
+                        warning: '#FAAD14',
+                        danger: '#F5222D',
+                        neutral: '#8C8C8C',
+                        'neutral-light': '#F5F5F5',
+                        'neutral-dark': '#434343'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            }
+            .stat-card {
+                @apply bg-white rounded-xl p-5 card-shadow transition-all duration-300 hover:shadow-lg;
+            }
+            .nav-item {
+                @apply flex items-center px-4 py-3 rounded-lg transition-all duration-200 hover:bg-primary/10;
+            }
+            .nav-item.active {
+                @apply bg-primary/10 text-primary font-medium;
+            }
+            .btn {
+                @apply px-4 py-2 rounded-lg font-medium transition-all duration-200;
+            }
+            .btn-primary {
+                @apply bg-primary text-white hover:bg-primary/90;
+            }
+            .btn-outline {
+                @apply border border-gray-300 hover:bg-gray-50;
+            }
+            .insight-card {
+                @apply p-4 rounded-lg border-l-4 mb-4 transition-all duration-300 hover:shadow-md;
+            }
+            .insight-positive {
+                @apply border-success bg-success/5;
+            }
+            .insight-negative {
+                @apply border-danger bg-danger/5;
+            }
+            .insight-warning {
+                @apply border-warning bg-warning/5;
+            }
+            .insight-info {
+                @apply border-primary bg-primary/5;
+            }
+            .insight-neutral {
+                @apply border-neutral bg-neutral/5;
+            }
+            .chart-container {
+                @apply bg-white rounded-xl p-5 card-shadow mb-6;
+            }
+            .tab-button {
+                @apply px-4 py-2 text-sm font-medium transition-all duration-200 border-b-2 border-transparent hover:text-primary;
+            }
+            .tab-button.active {
+                @apply border-primary text-primary;
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+    <!-- 顶部导航栏 -->
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-line-chart text-primary text-2xl"></i>
+                <h1 class="text-xl font-semibold text-gray-800">财务数据分析平台</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button class="btn btn-outline" onclick="window.location.href='/'">
+                    <i class="fa fa-upload mr-2"></i>上传新文件
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="flex-grow container mx-auto px-4 py-6">
+        <!-- 概览卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="stat-card">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="text-sm text-gray-500">初始资产</p>
+                        <h3 class="text-2xl font-semibold mt-1">¥1687946.36</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        <i class="fa fa-pie-chart text-primary"></i>
+                    </div>
+                </div>
+                <div class="text-xs text-gray-500">起始日期: 01</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="text-sm text-gray-500">当前资产</p>
+                        <h3 class="text-2xl font-semibold mt-1">¥2126900.99</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center">
+                        <i class="fa fa-balance-scale text-secondary"></i>
+                    </div>
+                </div>
+                <div class="text-xs text-gray-500">截止日期: 6月-月末</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="text-sm text-gray-500">总转入</p>
+                        <h3 class="text-2xl font-semibold mt-1">¥204964.00</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center">
+                        <i class="fa fa-long-arrow-down text-success"></i>
+                    </div>
+                </div>
+                <div class="text-xs text-gray-500">所有月份累计转入金额</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="text-sm text-gray-500">总转出</p>
+                        <h3 class="text-2xl font-semibold mt-1">¥0.00</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-warning/10 flex items-center justify-center">
+                        <i class="fa fa-long-arrow-up text-warning"></i>
+                    </div>
+                </div>
+                <div class="text-xs text-gray-500">所有月份累计转出金额</div>
+            </div>
+        </div>
+        
+        <!-- 指数数据 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div class="stat-card">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="text-sm text-gray-500">上证指数</p>
+                        <h3 class="text-2xl font-semibold mt-1">上证指数: 4090.48</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-info/10 flex items-center justify-center">
+                        <i class="fa fa-line-chart text-info"></i>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-sm text-gray-500">涨跌幅</p>
+                        <h4 class="font-medium text-lg text-success">
+                            -0.43%
+                        </h4>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">今年以来涨跌幅</p>
+                        <h4 class="font-medium text-lg text-danger">
+                            3.06%
+                        </h4>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="text-sm text-gray-500">沪深300</p>
+                        <h3 class="text-2xl font-semibold mt-1">沪深300: 4941.60</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-info/10 flex items-center justify-center">
+                        <i class="fa fa-line-chart text-info"></i>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-sm text-gray-500">涨跌幅</p>
+                        <h4 class="font-medium text-lg text-danger">
+                            0.21%
+                        </h4>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">今年以来涨跌幅</p>
+                        <h4 class="font-medium text-lg text-danger">
+                            6.73%
+                        </h4>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 总收益金额卡片 - 移到沪深300后面 -->
+            <div class="stat-card lg:col-span-2">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="text-sm text-gray-500">总收益金额</p>
+                        <h3 class="text-2xl font-semibold mt-1">¥233990.63</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        <i class="fa fa-calculator text-primary"></i>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <p class="text-sm text-gray-500">总收益率</p>
+                        <h4 class="font-medium text-lg text-danger">
+                            13.86%
+                        </h4>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">沪深300今年以来</p>
+                        <h4 class="font-medium text-lg text-danger">
+                            6.73%
+                        </h4>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">与沪深300比较</p>
+                        
+                            
+                            <h4 class="font-medium text-lg text-danger">
+                                
+                                    跑赢 7.13%
+                                
+                            </h4>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 资产趋势图表 -->
+        <div class="chart-container mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold">资产趋势</h2>
+                <div class="flex space-x-2">
+                    <button class="tab-button active" onclick="showAssetTrend('all')">总资产</button>
+                    <button class="tab-button" onclick="showAssetTrend('main')">基金</button>
+                    <button class="tab-button" onclick="showAssetTrend('cmc')">招商证券</button>
+                    <button class="tab-button" onclick="showAssetTrend('eastmoney')">东方财富</button>
+                </div>
+            </div>
+            <div class="h-64">
+                <canvas id="assetTrendChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- 月度收益图表组 -->
+        <div class="chart-container mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold">月度收益分析</h2>
+            </div>
+            <div class="h-80">
+                <canvas id="monthlyAnalysisChart"></canvas>
+            </div>
+        </div>
+        <!-- 基金月度收益图表组 -->
+        <div class="chart-container mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold">基金月度收益分析</h2>
+            </div>
+            <div class="h-80">
+                <canvas id="monthlyFundAnalysisChart"></canvas>
+            </div>
+        </div>
+        <!-- 招商证券月度收益图表组 -->
+        <div class="chart-container mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold">招商证券月度收益分析</h2>
+            </div>
+            <div class="h-80">
+                <canvas id="monthlyCmcAnalysisChart"></canvas>
+            </div>
+        </div>
+        <!-- 东方财富月度收益图表组 -->
+        <div class="chart-container mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold">东方财富月度收益分析</h2>
+            </div>
+            <div class="h-80">
+                <canvas id="monthlyEastmoneyAnalysisChart"></canvas>
+            </div>
+        </div>
+        
+
+
+
+        
+        <!-- 各账户收益贡献饼图 -->
+        <div class="chart-container mb-8" id="pieChartSection">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold">各账户收益贡献占比</h2>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4" id="pieChartGrid">
+                <!-- 饼图由 JS 动态生成 -->
+            </div>
+        </div>
+
+        <!-- 智能洞察 -->
+        <div class="chart-container mb-8">
+            <h2 class="text-lg font-semibold mb-4">智能洞察</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <div class="insight-card insight-positive">
+                    <div class="flex items-start">
+                        <div class="mr-3 mt-1">
+                            
+                                <i class="fa fa-arrow-up text-success"></i>
+                            
+                        </div>
+                        <div>
+                            <h3 class="font-medium text-gray-800">总资产增长显著</h3>
+                            <p class="text-sm text-gray-600 mt-1">自1月月以来，总资产增长了22.69%，表现良好。</p>
+                            <p class="text-xs text-gray-500 mt-2">资产趋势</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="insight-card insight-warning">
+                    <div class="flex items-start">
+                        <div class="mr-3 mt-1">
+                            
+                                <i class="fa fa-exclamation-triangle text-warning"></i>
+                            
+                        </div>
+                        <div>
+                            <h3 class="font-medium text-gray-800">资产集中度过高</h3>
+                            <p class="text-sm text-gray-600 mt-1">基金占总资产的60.48%，建议考虑分散投资以降低风险。</p>
+                            <p class="text-xs text-gray-500 mt-2">资产配置</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="insight-card insight-positive">
+                    <div class="flex items-start">
+                        <div class="mr-3 mt-1">
+                            
+                                <i class="fa fa-arrow-up text-success"></i>
+                            
+                        </div>
+                        <div>
+                            <h3 class="font-medium text-gray-800">近期收益表现良好</h3>
+                            <p class="text-sm text-gray-600 mt-1">近三个月平均月收益率为4.12%，表现优秀。</p>
+                            <p class="text-xs text-gray-500 mt-2">收益表现</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="insight-card insight-neutral">
+                    <div class="flex items-start">
+                        <div class="mr-3 mt-1">
+                            
+                                <i class="fa fa-dot-circle-o text-neutral"></i>
+                            
+                        </div>
+                        <div>
+                            <h3 class="font-medium text-gray-800">收益波动较大</h3>
+                            <p class="text-sm text-gray-600 mt-1">月收益率标准差为2.58%，收益波动较大，建议调整资产配置以降低风险。</p>
+                            <p class="text-xs text-gray-500 mt-2">风险评估</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="insight-card insight-positive">
+                    <div class="flex items-start">
+                        <div class="mr-3 mt-1">
+                            
+                                <i class="fa fa-arrow-up text-success"></i>
+                            
+                        </div>
+                        <div>
+                            <h3 class="font-medium text-gray-800">实际收益为正</h3>
+                            <p class="text-sm text-gray-600 mt-1">考虑所有转入转出后，实际收益为233990.63元，表现良好。</p>
+                            <p class="text-xs text-gray-500 mt-2">实际收益</p>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+        <!-- 详细数据表格 -->
+        <div class="chart-container">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold">详细数据</h2>
+                <div class="flex space-x-2">
+                    <button class="tab-button active" onclick="showTab('assetData')">资产数据</button>
+                    <button class="tab-button" onclick="showTab('monthlyData')">月度数据</button>
+                </div>
+            </div>
+            
+            <!-- 资产数据表格 -->
+            <div id="assetData" class="tab-content">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr> 
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">资产类别</th>
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    总收益额
+                                </th>
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    总增长率
+                                </th>
+                                
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    6月-月末
+                                </th>
+                                
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    5月-月末
+                                </th>
+                                
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    4月-月末
+                                </th>
+                                
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    3月-月末
+                                </th>
+                                
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    2月-月末
+                                </th>
+                                
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    1月-月末
+                                </th>
+                                
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    初始值
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            
+                            <tr class="">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    基金
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    
+                                        ¥181568.52
+                                    
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    
+                                        <span class="text-danger">
+                                            16.44%
+                                        </span>
+                                    
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1286290.73
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1187972.86
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1146411.95
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1101398.04
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1136660.55
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1126252.64
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    
+                                        ¥1104722.21
+                                    
+                                </td>
+                            </tr>
+                            
+                            <tr class="">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    招商证券
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    
+                                        ¥239726.94
+                                    
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    
+                                        <span class="text-danger">
+                                            66.30%
+                                        </span>
+                                    
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥601321.88
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥580347.58
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥387266.91
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥363513.65
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥375810.75
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥374897.04
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    
+                                        ¥361594.94
+                                    
+                                </td>
+                            </tr>
+                            
+                            <tr class="">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    东方财富
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    
+                                        ¥17659.17
+                                    
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    
+                                        <span class="text-danger">
+                                            7.97%
+                                        </span>
+                                    
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥239288.38
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥245176.23
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥232546.68
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥230759.16
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥234885.51
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥232464.75
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    
+                                        ¥221629.21
+                                    
+                                </td>
+                            </tr>
+                            
+                            <tr class="font-medium bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    汇总
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    
+                                        -
+                                    
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    
+                                        -
+                                    
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥2126900.99
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥2013496.67
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1766225.54
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1695670.85
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1747356.81
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1733614.43
+                                </td>
+                                
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    
+                                        ¥1687946.36
+                                    
+                                </td>
+                            </tr>
+                            
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- 月度数据表格 -->
+            <div id="monthlyData" class="tab-content hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">月份</th>
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">月初值</th>
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">月末值</th>
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">转入</th>
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">转出</th>
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">收益额</th>
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">收益率</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    01月
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1687946.36
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1733614.43
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥0.00
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥0.00
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-danger">
+                                    ¥45668.07
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-danger">
+                                    2.71%
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    02月
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1733614.43
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1747356.81
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥0.00
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥0.00
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-danger">
+                                    ¥13742.38
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-danger">
+                                    0.79%
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    03月
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1747356.81
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1695670.85
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥0.00
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥0.00
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-success">
+                                    ¥-51685.96
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-success">
+                                    -2.96%
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    04月
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1695670.85
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1766225.54
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥0.00
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥0.00
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-danger">
+                                    ¥70554.69
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-danger">
+                                    4.16%
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    05月
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥1766225.54
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥2013496.67
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥180000.00
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥0.00
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-danger">
+                                    ¥67271.13
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-danger">
+                                    3.81%
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    06月
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥2013496.67
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥2126900.99
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥24964.00
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    ¥0.00
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-danger">
+                                    ¥88440.32
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center text-danger">
+                                    4.39%
+                                </td>
+                            </tr>
+                            
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white border-t border-gray-200 py-4">
+        <div class="container mx-auto px-4 text-center text-sm text-gray-500">
+            <p>财务数据分析平台 © 2025 | 最后更新: 2026-06-19 16:59:32</p>
+        </div>
+    </footer>
+
+    <script>
+        // 初始化图表
+        document.addEventListener('DOMContentLoaded', function() {
+            // 资产趋势线图
+            const assetTrendCtx = document.getElementById('assetTrendChart').getContext('2d');
+            const assetTrendData = [{"all_data": {"1\u6708-\u6536\u76ca": 21530.429999999935, "1\u6708-\u6536\u76ca\u7387": 0.019489451560858847, "1\u6708-\u6708\u521d": 1104722.21, "1\u6708-\u6708\u672b": 1126252.64, "1\u6708-\u8f6c\u5165": 0.0, "2\u6708-\u6536\u76ca": 10407.910000000149, "2\u6708-\u6536\u76ca\u7387": 0.00924118588525586, "2\u6708-\u6708\u521d": 1126252.64, "2\u6708-\u6708\u672b": 1136660.55, "2\u6708-\u8f6c\u5165": 0.0, "3\u6708-\u6536\u76ca": -35262.51000000001, "3\u6708-\u6536\u76ca\u7387": -0.031022903011809468, "3\u6708-\u6708\u521d": 1136660.55, "3\u6708-\u6708\u672b": 1101398.04, "3\u6708-\u8f6c\u5165": 0.0, "4\u6708-\u6536\u76ca": 45013.909999999916, "4\u6708-\u6536\u76ca\u7387": 0.040869793085885564, "4\u6708-\u6708\u521d": 1101398.04, "4\u6708-\u6708\u672b": 1146411.95, "4\u6708-\u8f6c\u5165": 0.0, "5\u6708-\u6536\u76ca": 41560.91000000015, "5\u6708-\u6536\u76ca\u7387": 0.036253032777615546, "5\u6708-\u6708\u521d": 1146411.95, "5\u6708-\u6708\u672b": 1187972.86, "5\u6708-\u8f6c\u5165": 0.0, "6\u6708-\u6536\u76ca": 73353.86999999988, "6\u6708-\u6536\u76ca\u7387": 0.06174709243778505, "6\u6708-\u6708\u521d": 1187972.86, "6\u6708-\u6708\u672b": 1286290.73, "6\u6708-\u8f6c\u5165": 24964.0}, "name": "\u57fa\u91d1"}, {"all_data": {"1\u6708-\u6536\u76ca": 13302.099999999977, "1\u6708-\u6536\u76ca\u7387": 0.03678729575142831, "1\u6708-\u6708\u521d": 361594.94, "1\u6708-\u6708\u672b": 374897.04, "1\u6708-\u8f6c\u5165": 0.0, "2\u6708-\u6536\u76ca": 913.710000000021, "2\u6708-\u6536\u76ca\u7387": 0.002437229165639774, "2\u6708-\u6708\u521d": 374897.04, "2\u6708-\u6708\u672b": 375810.75, "2\u6708-\u8f6c\u5165": 0.0, "3\u6708-\u6536\u76ca": -12297.099999999977, "3\u6708-\u6536\u76ca\u7387": -0.032721522734514584, "3\u6708-\u6708\u521d": 375810.75, "3\u6708-\u6708\u672b": 363513.65, "3\u6708-\u8f6c\u5165": 0.0, "4\u6708-\u6536\u76ca": 23753.25999999995, "4\u6708-\u6536\u76ca\u7387": 0.06534351598626338, "4\u6708-\u6708\u521d": 363513.65, "4\u6708-\u6708\u672b": 387266.91, "4\u6708-\u8f6c\u5165": 0.0, "5\u6708-\u6536\u76ca": 13080.669999999984, "5\u6708-\u6536\u76ca\u7387": 0.033776885301147946, "5\u6708-\u6708\u521d": 387266.91, "5\u6708-\u6708\u672b": 580347.58, "5\u6708-\u8f6c\u5165": 180000.0, "6\u6708-\u6536\u76ca": 20974.300000000047, "6\u6708-\u6536\u76ca\u7387": 0.0361409278212206, "6\u6708-\u6708\u521d": 580347.58, "6\u6708-\u6708\u672b": 601321.88, "6\u6708-\u8f6c\u5165": 0.0}, "name": "\u62db\u5546\u8bc1\u5238"}, {"all_data": {"1\u6708-\u6536\u76ca": 10835.540000000008, "1\u6708-\u6536\u76ca\u7387": 0.04889039671259943, "1\u6708-\u6708\u521d": 221629.21, "1\u6708-\u6708\u672b": 232464.75, "1\u6708-\u8f6c\u5165": 0.0, "2\u6708-\u6536\u76ca": 2420.7600000000093, "2\u6708-\u6536\u76ca\u7387": 0.010413449781095884, "2\u6708-\u6708\u521d": 232464.75, "2\u6708-\u6708\u672b": 234885.51, "2\u6708-\u8f6c\u5165": 0.0, "3\u6708-\u6536\u76ca": -4126.350000000006, "3\u6708-\u6536\u76ca\u7387": -0.017567494904219532, "3\u6708-\u6708\u521d": 234885.51, "3\u6708-\u6708\u672b": 230759.16, "3\u6708-\u8f6c\u5165": 0.0, "4\u6708-\u6536\u76ca": 1787.5199999999895, "4\u6708-\u6536\u76ca\u7387": 0.007746258046701112, "4\u6708-\u6708\u521d": 230759.16, "4\u6708-\u6708\u672b": 232546.68, "4\u6708-\u8f6c\u5165": 0.0, "5\u6708-\u6536\u76ca": 12629.550000000017, "5\u6708-\u6536\u76ca\u7387": 0.054309741166805814, "5\u6708-\u6708\u521d": 232546.68, "5\u6708-\u6708\u672b": 245176.23, "5\u6708-\u8f6c\u5165": 0.0, "6\u6708-\u6536\u76ca": -5887.850000000006, "6\u6708-\u6536\u76ca\u7387": -0.02401476684750396, "6\u6708-\u6708\u521d": 245176.23, "6\u6708-\u6708\u672b": 239288.38, "6\u6708-\u8f6c\u5165": 0.0}, "name": "\u4e1c\u65b9\u8d22\u5bcc"}, {"all_data": {"1\u6708-\u6536\u76ca": 45668.07, "1\u6708-\u6536\u76ca\u7387": 0.11, "1\u6708-\u6708\u521d": 1687946.36, "1\u6708-\u6708\u672b": 1733614.43, "1\u6708-\u8f6c\u5165": 0.0, "2\u6708-\u6536\u76ca": 13742.38, "2\u6708-\u6536\u76ca\u7387": 0.02, "2\u6708-\u6708\u521d": 1733614.43, "2\u6708-\u6708\u672b": 1747356.81, "2\u6708-\u8f6c\u5165": 0.0, "3\u6708-\u6536\u76ca": -51685.96, "3\u6708-\u6536\u76ca\u7387": -0.08, "3\u6708-\u6708\u521d": 1747356.81, "3\u6708-\u6708\u672b": 1695670.85, "3\u6708-\u8f6c\u5165": 0.0, "4\u6708-\u6536\u76ca": 70554.69, "4\u6708-\u6536\u76ca\u7387": 0.11, "4\u6708-\u6708\u521d": 1695670.85, "4\u6708-\u6708\u672b": 1766225.54, "4\u6708-\u8f6c\u5165": 0.0, "5\u6708-\u6536\u76ca": 67271.13, "5\u6708-\u6536\u76ca\u7387": 0.12, "5\u6708-\u6708\u521d": 1766225.54, "5\u6708-\u6708\u672b": 2013496.67, "5\u6708-\u8f6c\u5165": 180000.0, "6\u6708-\u6536\u76ca": 88440.32, "6\u6708-\u6536\u76ca\u7387": 0.07, "6\u6708-\u6708\u521d": 2013496.67, "6\u6708-\u6708\u672b": 2126900.99, "6\u6708-\u8f6c\u5165": 24964.0}, "name": "\u6c47\u603b"}];
+            const endMonthColumns = ["1\u6708-\u6708\u672b", "2\u6708-\u6708\u672b", "3\u6708-\u6708\u672b", "4\u6708-\u6708\u672b", "5\u6708-\u6708\u672b", "6\u6708-\u6708\u672b"];
+            
+            if (assetTrendData && assetTrendData.length > 0 && endMonthColumns.length > 0) {
+                // 提取时间标签，包含起始日期
+                const months = ["01", "02", "03", "04", "05", "06"];
+                const startDate = months.length > 0 ? months[0] : '';
+                const endLabels = endMonthColumns.map(col => col.replace('月末', ''));
+                const labels = [startDate.replace('月末', '')].concat(endLabels);
+                
+                // 准备数据集
+                const datasets = [];
+                const colors = [
+                    '#165DFF', '#36CFC9', '#52C41A', '#FAAD14', '#F5222D', 
+                    '#722ED1', '#EB0AA4', '#FF7D00', '#0FC6C2', '#1890FF'
+                ];
+                
+                // 添加汇总数据
+                const summaryData = assetTrendData.find(asset => asset.name === '汇总');
+                if (summaryData) {
+                    datasets.push({
+                        label: '总资产',
+                        data: [1687946.36].concat(endMonthColumns.map(col => summaryData.all_data[col])),
+                        borderColor: '#165DFF',
+                        backgroundColor: 'rgba(22, 93, 255, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#165DFF',
+                        tension: 0.2,
+                        fill: false,
+                        order: 1
+                    });
+                }
+                
+                // 只显示汇总资产数据，不显示其他资产
+                
+                // 创建图表
+                window.assetTrendChart = new Chart(assetTrendCtx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: datasets
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                ticks: {
+                                    callback: function(value) {
+                                        return '¥' + value.toLocaleString();
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    boxWidth: 12,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += '¥' + context.parsed.y.toLocaleString();
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                document.getElementById('assetTrendChart').parentElement.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-64 text-gray-500">
+                        <i class="fa fa-line-chart text-4xl mb-3"></i>
+                        <p>暂无资产趋势数据</p>
+                    </div>
+                `;
+            }
+            
+            // 月度收益分析图表（双坐标轴）
+            const monthlyAnalysisCtx = document.getElementById('monthlyAnalysisChart').getContext('2d');
+            const analysisData = [{"current_value": 1733614.43, "month": "01", "return_amount": 45668.07, "return_rate": 2.71, "start_value": 1687946.36, "transfer": 0.0, "withdraw": 0}, {"current_value": 1747356.81, "month": "02", "return_amount": 13742.38, "return_rate": 0.79, "start_value": 1733614.43, "transfer": 0.0, "withdraw": 0}, {"current_value": 1695670.85, "month": "03", "return_amount": -51685.96, "return_rate": -2.96, "start_value": 1747356.81, "transfer": 0.0, "withdraw": 0}, {"current_value": 1766225.54, "month": "04", "return_amount": 70554.69, "return_rate": 4.16, "start_value": 1695670.85, "transfer": 0.0, "withdraw": 0}, {"current_value": 2013496.67, "month": "05", "return_amount": 67271.13, "return_rate": 3.81, "start_value": 1766225.54, "transfer": 180000.0, "withdraw": 0}, {"current_value": 2126900.99, "month": "06", "return_amount": 88440.32, "return_rate": 4.39, "start_value": 2013496.67, "transfer": 24964.0, "withdraw": 0}];
+            
+            if (analysisData && analysisData.length > 0) {
+                const labels = analysisData.map(item => item.month + '月');
+                const returnAmounts = analysisData.map(item => item.return_amount);
+                const returnRates = analysisData.map(item => item.return_rate);
+                
+                // 确定收益额Y轴范围
+                const maxAmount = Math.max(...returnAmounts, 0);
+                const minAmount = Math.min(...returnAmounts, 0);
+                const padding = Math.max(100, Math.abs(maxAmount - minAmount) * 0.1);
+                const yMaxAmount = Math.ceil((maxAmount + padding) / 100) * 100;
+                const yMinAmount = Math.floor((minAmount - padding) / 100) * 100;
+                
+                // 确定收益率Y轴范围
+                const maxRate = Math.max(...returnRates, 0);
+                const minRate = Math.min(...returnRates, 0);
+                const paddingRate = Math.max(1, Math.abs(maxRate - minRate) * 0.1);
+                const yMaxRate = Math.ceil((maxRate + paddingRate) / 0.5) * 0.5;
+                const yMinRate = Math.floor((minRate - paddingRate) / 0.5) * 0.5;
+                
+                new Chart(monthlyAnalysisCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '月度收益额 (元)',
+                            data: returnAmounts,
+                            backgroundColor: returnAmounts.map(amount => amount >= 0 ? 'rgba(245, 34, 45, 0.7)' : 'rgba(52, 211, 153, 0.7)'),
+                            borderColor: returnAmounts.map(amount => amount >= 0 ? 'rgb(245, 34, 45)' : 'rgb(52, 211, 153)'),
+                            borderWidth: 1,
+                            yAxisID: 'y'
+                        }, {
+                            label: '月度收益率 (%)',
+                            data: returnRates,
+                            backgroundColor: 'transparent',
+                            borderColor: 'rgb(250, 173, 20)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgb(250, 173, 20)',
+                            tension: 0.2,
+                            fill: false,
+                            type: 'line',
+                            yAxisID: 'y1'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: yMinAmount,
+                                max: yMaxAmount,
+                                position: 'left',
+                                ticks: {
+                                    callback: function(value) {
+                                        return '¥' + value.toLocaleString();
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: '收益额 (元)'
+                                }
+                            },
+                            y1: {
+                                beginAtZero: false,
+                                min: yMinRate,
+                                max: yMaxRate,
+                                position: 'right',
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%';
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: '收益率 (%)'
+                                },
+                                grid: {
+                                    drawOnChartArea: false
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    boxWidth: 12,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            if (context.datasetIndex === 0) {
+                                                label += '¥' + context.parsed.y.toLocaleString();
+                                            } else {
+                                                label += context.parsed.y + '%';
+                                            }
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                document.getElementById('monthlyAnalysisChart').parentElement.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-80 text-gray-500">
+                        <i class="fa fa-bar-chart text-4xl mb-3"></i>
+                        <p>暂无月度收益数据</p>
+                    </div>
+                `;
+            }
+ // 基金月度收益分析图表（双坐标轴）
+            const monthlyFundAnalysisCtx = document.getElementById('monthlyFundAnalysisChart').getContext('2d');
+            const monthlyFundAnalysisData = [{"current_value": 1126252.64, "month": "01", "return_amount": 21530.43, "return_rate": 1.95, "start_value": 1104722.21, "transfer": 0.0, "withdraw": 0}, {"current_value": 1136660.55, "month": "02", "return_amount": 10407.91, "return_rate": 0.92, "start_value": 1126252.64, "transfer": 0.0, "withdraw": 0}, {"current_value": 1101398.04, "month": "03", "return_amount": -35262.51, "return_rate": -3.1, "start_value": 1136660.55, "transfer": 0.0, "withdraw": 0}, {"current_value": 1146411.95, "month": "04", "return_amount": 45013.91, "return_rate": 4.09, "start_value": 1101398.04, "transfer": 0.0, "withdraw": 0}, {"current_value": 1187972.86, "month": "05", "return_amount": 41560.91, "return_rate": 3.63, "start_value": 1146411.95, "transfer": 0.0, "withdraw": 0}, {"current_value": 1286290.73, "month": "06", "return_amount": 73353.87, "return_rate": 6.17, "start_value": 1187972.86, "transfer": 24964.0, "withdraw": 0}];
+            
+            if (monthlyFundAnalysisData && monthlyFundAnalysisData.length > 0) {
+                const labels = monthlyFundAnalysisData.map(item => item.month + '月');
+                const returnAmounts = monthlyFundAnalysisData.map(item => item.return_amount);
+                const returnRates = monthlyFundAnalysisData.map(item => item.return_rate);
+                
+                // 确定收益额Y轴范围
+                const maxAmount = Math.max(...returnAmounts, 0);
+                const minAmount = Math.min(...returnAmounts, 0);
+                const padding = Math.max(100, Math.abs(maxAmount - minAmount) * 0.1);
+                const yMaxAmount = Math.ceil((maxAmount + padding) / 100) * 100;
+                const yMinAmount = Math.floor((minAmount - padding) / 100) * 100;
+                
+                // 确定收益率Y轴范围
+                const maxRate = Math.max(...returnRates, 0);
+                const minRate = Math.min(...returnRates, 0);
+                const paddingRate = Math.max(1, Math.abs(maxRate - minRate) * 0.1);
+                const yMaxRate = Math.ceil((maxRate + paddingRate) / 0.5) * 0.5;
+                const yMinRate = Math.floor((minRate - paddingRate) / 0.5) * 0.5;
+                
+                new Chart(monthlyFundAnalysisCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '月度收益额 (元)',
+                            data: returnAmounts,
+                            backgroundColor: returnAmounts.map(amount => amount >= 0 ? 'rgba(245, 34, 45, 0.7)' : 'rgba(52, 211, 153, 0.7)'),
+                            borderColor: returnAmounts.map(amount => amount >= 0 ? 'rgb(245, 34, 45)' : 'rgb(52, 211, 153)'),
+                            borderWidth: 1,
+                            yAxisID: 'y'
+                        }, {
+                            label: '月度收益率 (%)',
+                            data: returnRates,
+                            backgroundColor: 'transparent',
+                            borderColor: 'rgb(250, 173, 20)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgb(250, 173, 20)',
+                            tension: 0.2,
+                            fill: false,
+                            type: 'line',
+                            yAxisID: 'y1'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: yMinAmount,
+                                max: yMaxAmount,
+                                position: 'left',
+                                ticks: {
+                                    callback: function(value) {
+                                        return '¥' + value.toLocaleString();
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: '收益额 (元)'
+                                }
+                            },
+                            y1: {
+                                beginAtZero: false,
+                                min: yMinRate,
+                                max: yMaxRate,
+                                position: 'right',
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%';
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: '收益率 (%)'
+                                },
+                                grid: {
+                                    drawOnChartArea: false
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    boxWidth: 12,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            if (context.datasetIndex === 0) {
+                                                label += '¥' + context.parsed.y.toLocaleString();
+                                            } else {
+                                                label += context.parsed.y + '%';
+                                            }
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                document.getElementById('monthlyFundAnalysisChart').parentElement.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-80 text-gray-500">
+                        <i class="fa fa-bar-chart text-4xl mb-3"></i>
+                        <p>暂无月度收益数据</p>
+                    </div>
+                `;
+            }  
+// 招商证券月度收益分析图表（双坐标轴）
+            const monthlyCmcAnalysisCtx = document.getElementById('monthlyCmcAnalysisChart').getContext('2d');
+            const monthlyCmcAnalysisData = [{"current_value": 374897.04, "month": "01", "return_amount": 13302.1, "return_rate": 3.68, "start_value": 361594.94, "transfer": 0.0, "withdraw": 0}, {"current_value": 375810.75, "month": "02", "return_amount": 913.71, "return_rate": 0.24, "start_value": 374897.04, "transfer": 0.0, "withdraw": 0}, {"current_value": 363513.65, "month": "03", "return_amount": -12297.1, "return_rate": -3.27, "start_value": 375810.75, "transfer": 0.0, "withdraw": 0}, {"current_value": 387266.91, "month": "04", "return_amount": 23753.26, "return_rate": 6.53, "start_value": 363513.65, "transfer": 0.0, "withdraw": 0}, {"current_value": 580347.58, "month": "05", "return_amount": 13080.67, "return_rate": 3.38, "start_value": 387266.91, "transfer": 180000.0, "withdraw": 0}, {"current_value": 601321.88, "month": "06", "return_amount": 20974.3, "return_rate": 3.61, "start_value": 580347.58, "transfer": 0.0, "withdraw": 0}];
+            
+            if (monthlyCmcAnalysisData && monthlyCmcAnalysisData.length > 0) {
+                const labels = monthlyCmcAnalysisData.map(item => item.month + '月');
+                const returnAmounts = monthlyCmcAnalysisData.map(item => item.return_amount);
+                const returnRates = monthlyCmcAnalysisData.map(item => item.return_rate);
+                
+                // 确定收益额Y轴范围
+                const maxAmount = Math.max(...returnAmounts, 0);
+                const minAmount = Math.min(...returnAmounts, 0);
+                const padding = Math.max(100, Math.abs(maxAmount - minAmount) * 0.1);
+                const yMaxAmount = Math.ceil((maxAmount + padding) / 100) * 100;
+                const yMinAmount = Math.floor((minAmount - padding) / 100) * 100;
+                
+                // 确定收益率Y轴范围
+                const maxRate = Math.max(...returnRates, 0);
+                const minRate = Math.min(...returnRates, 0);
+                const paddingRate = Math.max(1, Math.abs(maxRate - minRate) * 0.1);
+                const yMaxRate = Math.ceil((maxRate + paddingRate) / 0.5) * 0.5;
+                const yMinRate = Math.floor((minRate - paddingRate) / 0.5) * 0.5;
+                
+                new Chart(monthlyCmcAnalysisCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '月度收益额 (元)',
+                            data: returnAmounts,
+                            backgroundColor: returnAmounts.map(amount => amount >= 0 ? 'rgba(245, 34, 45, 0.7)' : 'rgba(52, 211, 153, 0.7)'),
+                            borderColor: returnAmounts.map(amount => amount >= 0 ? 'rgb(245, 34, 45)' : 'rgb(52, 211, 153)'),
+                            borderWidth: 1,
+                            yAxisID: 'y'
+                        }, {
+                            label: '月度收益率 (%)',
+                            data: returnRates,
+                            backgroundColor: 'transparent',
+                            borderColor: 'rgb(250, 173, 20)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgb(250, 173, 20)',
+                            tension: 0.2,
+                            fill: false,
+                            type: 'line',
+                            yAxisID: 'y1'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: yMinAmount,
+                                max: yMaxAmount,
+                                position: 'left',
+                                ticks: {
+                                    callback: function(value) {
+                                        return '¥' + value.toLocaleString();
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: '收益额 (元)'
+                                }
+                            },
+                            y1: {
+                                beginAtZero: false,
+                                min: yMinRate,
+                                max: yMaxRate,
+                                position: 'right',
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%';
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: '收益率 (%)'
+                                },
+                                grid: {
+                                    drawOnChartArea: false
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    boxWidth: 12,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            if (context.datasetIndex === 0) {
+                                                label += '¥' + context.parsed.y.toLocaleString();
+                                            } else {
+                                                label += context.parsed.y + '%';
+                                            }
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                document.getElementById('monthlyCmcAnalysisChart').parentElement.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-80 text-gray-500">
+                        <i class="fa fa-bar-chart text-4xl mb-3"></i>
+                        <p>暂无月度收益数据</p>
+                    </div>
+                `;
+            }             
+// 东方财富月度收益分析图表（双坐标轴）
+            const monthlyEastmoneyAnalysisCtx = document.getElementById('monthlyEastmoneyAnalysisChart').getContext('2d');
+            const monthlyEastmoneyAnalysisData = [{"current_value": 232464.75, "month": "01", "return_amount": 10835.54, "return_rate": 4.89, "start_value": 221629.21, "transfer": 0.0, "withdraw": 0}, {"current_value": 234885.51, "month": "02", "return_amount": 2420.76, "return_rate": 1.04, "start_value": 232464.75, "transfer": 0.0, "withdraw": 0}, {"current_value": 230759.16, "month": "03", "return_amount": -4126.35, "return_rate": -1.76, "start_value": 234885.51, "transfer": 0.0, "withdraw": 0}, {"current_value": 232546.68, "month": "04", "return_amount": 1787.52, "return_rate": 0.77, "start_value": 230759.16, "transfer": 0.0, "withdraw": 0}, {"current_value": 245176.23, "month": "05", "return_amount": 12629.55, "return_rate": 5.43, "start_value": 232546.68, "transfer": 0.0, "withdraw": 0}, {"current_value": 239288.38, "month": "06", "return_amount": -5887.85, "return_rate": -2.4, "start_value": 245176.23, "transfer": 0.0, "withdraw": 0}];
+            
+            if (monthlyEastmoneyAnalysisData && monthlyEastmoneyAnalysisData.length > 0) {
+                const labels = monthlyEastmoneyAnalysisData.map(item => item.month + '月');
+                const returnAmounts = monthlyEastmoneyAnalysisData.map(item => item.return_amount);
+                const returnRates = monthlyEastmoneyAnalysisData.map(item => item.return_rate);
+                
+                // 确定收益额Y轴范围
+                const maxAmount = Math.max(...returnAmounts, 0);
+                const minAmount = Math.min(...returnAmounts, 0);
+                const padding = Math.max(100, Math.abs(maxAmount - minAmount) * 0.1);
+                const yMaxAmount = Math.ceil((maxAmount + padding) / 100) * 100;
+                const yMinAmount = Math.floor((minAmount - padding) / 100) * 100;
+                
+                // 确定收益率Y轴范围
+                const maxRate = Math.max(...returnRates, 0);
+                const minRate = Math.min(...returnRates, 0);
+                const paddingRate = Math.max(1, Math.abs(maxRate - minRate) * 0.1);
+                const yMaxRate = Math.ceil((maxRate + paddingRate) / 0.5) * 0.5;
+                const yMinRate = Math.floor((minRate - paddingRate) / 0.5) * 0.5;
+                
+                new Chart(monthlyEastmoneyAnalysisCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '月度收益额 (元)',
+                            data: returnAmounts,
+                            backgroundColor: returnAmounts.map(amount => amount >= 0 ? 'rgba(245, 34, 45, 0.7)' : 'rgba(52, 211, 153, 0.7)'),
+                            borderColor: returnAmounts.map(amount => amount >= 0 ? 'rgb(245, 34, 45)' : 'rgb(52, 211, 153)'),
+                            borderWidth: 1,
+                            yAxisID: 'y'
+                        }, {
+                            label: '月度收益率 (%)',
+                            data: returnRates,
+                            backgroundColor: 'transparent',
+                            borderColor: 'rgb(250, 173, 20)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgb(250, 173, 20)',
+                            tension: 0.2,
+                            fill: false,
+                            type: 'line',
+                            yAxisID: 'y1'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: yMinAmount,
+                                max: yMaxAmount,
+                                position: 'left',
+                                ticks: {
+                                    callback: function(value) {
+                                        return '¥' + value.toLocaleString();
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: '收益额 (元)'
+                                }
+                            },
+                            y1: {
+                                beginAtZero: false,
+                                min: yMinRate,
+                                max: yMaxRate,
+                                position: 'right',
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%';
+                                    }
+                                },
+                                title: {
+                                    display: true,
+                                    text: '收益率 (%)'
+                                },
+                                grid: {
+                                    drawOnChartArea: false
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    boxWidth: 12,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            if (context.datasetIndex === 0) {
+                                                label += '¥' + context.parsed.y.toLocaleString();
+                                            } else {
+                                                label += context.parsed.y + '%';
+                                            }
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } else {
+                document.getElementById('monthlyEastmoneyAnalysisChart').parentElement.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-80 text-gray-500">
+                        <i class="fa fa-bar-chart text-4xl mb-3"></i>
+                        <p>暂无月度收益数据</p>
+                    </div>
+                `;
+            }
+
+            // 各账户收益贡献饼图
+            const pieChartData = [{"cmc": 13302.1, "eastmoney": 10835.54, "fund": 21530.43, "month": "01", "total": 45668.07}, {"cmc": 913.71, "eastmoney": 2420.76, "fund": 10407.91, "month": "02", "total": 13742.38}, {"cmc": -12297.1, "eastmoney": -4126.35, "fund": -35262.51, "month": "03", "total": -51685.96}, {"cmc": 23753.26, "eastmoney": 1787.52, "fund": 45013.91, "month": "04", "total": 70554.69}, {"cmc": 13080.67, "eastmoney": 12629.55, "fund": 41560.91, "month": "05", "total": 67271.13}, {"cmc": 20974.3, "eastmoney": -5887.85, "fund": 73353.87, "month": "06", "total": 88440.32}];
+            const pieChartGrid = document.getElementById('pieChartGrid');
+
+            if (pieChartData && pieChartData.length > 0) {
+                const accountNames = ['fund', 'cmc', 'eastmoney'];
+                const accountLabels = { fund: '基金', cmc: '招商证券', eastmoney: '东方财富' };
+                const accountColors = { fund: '#165DFF', cmc: '#36CFC9', eastmoney: '#FAAD14' };
+
+                pieChartData.forEach((item, idx) => {
+                    // 创建饼图容器
+                    const card = document.createElement('div');
+                    card.className = 'bg-white rounded-lg p-3 card-shadow';
+                    card.innerHTML = `
+                        <p class="text-center text-sm font-medium text-gray-700 mb-2">${item.month}月</p>
+                        <div class="h-48">
+                            <canvas id="pieChart_${idx}"></canvas>
+                        </div>
+                    `;
+                    pieChartGrid.appendChild(card);
+
+                    // 分离正收益和负收益
+                    const posData = [];
+                    const negData = [];
+                    const posLabels = [];
+                    const negLabels = [];
+                    const posColors = [];
+                    const negColors = [];
+
+                    accountNames.forEach(key => {
+                        const val = item[key];
+                        if (val >= 0) {
+                            posData.push(Math.abs(val));
+                            posLabels.push(accountLabels[key]);
+                            posColors.push(accountColors[key]);
+                        } else {
+                            negData.push(Math.abs(val));
+                            negLabels.push(accountLabels[key]);
+                            negColors.push(accountColors[key]);
+                        }
+                    });
+
+                    // 圆心文字插件：显示当月总收益额
+                    const centerTextPlugin = {
+                        id: 'centerText',
+                        afterDraw(chart) {
+                            const { ctx, width, height } = chart;
+                            const total = item.total || 0;
+                            const text = total >= 0 ? '¥' + total.toFixed(2) : '-¥' + Math.abs(total).toFixed(2);
+                            ctx.save();
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            const fontSize = Math.min(width, height) * 0.08;
+                            ctx.font = 'bold ' + fontSize + 'px Inter, sans-serif';
+                            ctx.fillStyle = total >= 0 ? '#F5222D' : '#52C41A';
+                            ctx.fillText(text, width / 2, height / 2);
+                            ctx.restore();
+                        }
+                    };
+
+                    // 如果只有正收益或只有负收益，画一个饼图
+                    if (negData.length === 0 && posData.length > 0) {
+                        new Chart(document.getElementById(`pieChart_${idx}`).getContext('2d'), {
+                            type: 'doughnut',
+                            data: {
+                                labels: posLabels,
+                                datasets: [{
+                                    data: posData,
+                                    backgroundColor: posColors,
+                                    borderWidth: 1,
+                                    borderColor: '#fff'
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: { position: 'bottom', labels: { boxWidth: 10, padding: 8 } },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function(ctx) {
+                                                return ctx.label + ': ¥' + ctx.parsed.toLocaleString();
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            plugins: [centerTextPlugin]
+                        });
+                    } else if (posData.length === 0 && negData.length > 0) {
+                        new Chart(document.getElementById(`pieChart_${idx}`).getContext('2d'), {
+                            type: 'doughnut',
+                            data: {
+                                labels: negLabels,
+                                datasets: [{
+                                    data: negData,
+                                    backgroundColor: negColors.map(c => c + '99'),
+                                    borderWidth: 1,
+                                    borderColor: '#fff'
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: { position: 'bottom', labels: { boxWidth: 10, padding: 8 } },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function(ctx) {
+                                                return ctx.label + ': -¥' + ctx.parsed.toLocaleString();
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            plugins: [centerTextPlugin]
+                        });
+                    } else if (posData.length > 0 || negData.length > 0) {
+                        // 正负收益都有：合并显示，负收益用半透明色
+                        const allLabels = [...posLabels, ...negLabels.map(l => l + '(亏)')];
+                        const allData = [...posData, ...negData];
+                        const allColors = [...posColors, ...negColors.map(c => c + '99')];
+
+                        new Chart(document.getElementById(`pieChart_${idx}`).getContext('2d'), {
+                            type: 'doughnut',
+                            data: {
+                                labels: allLabels,
+                                datasets: [{
+                                    data: allData,
+                                    backgroundColor: allColors,
+                                    borderWidth: 1,
+                                    borderColor: '#fff'
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: { position: 'bottom', labels: { boxWidth: 10, padding: 8 } },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function(ctx) {
+                                                const val = ctx.parsed;
+                                                return ctx.label + ': ¥' + val.toLocaleString();
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            plugins: [centerTextPlugin]
+                        });
+                    } else {
+                        // 全部为零
+                        document.getElementById(`pieChart_${idx}`).parentElement.innerHTML =
+                            '<div class="flex items-center justify-center h-full text-gray-400 text-xs">无收益</div>';
+                    }
+                });
+            } else {
+                document.getElementById('pieChartSection').innerHTML =
+                    '<div class="flex flex-col items-center justify-center h-64 text-gray-500">' +
+                    '<i class="fa fa-pie-chart text-4xl mb-3"></i><p>暂无收益贡献数据</p></div>';
+            }
+         });
+        
+        // 显示不同的资产趋势图表
+        function showAssetTrend(type) {
+            const chart = window.assetTrendChart;
+            if (!chart) return;
+            
+            const assetTrendData = [{"all_data": {"1\u6708-\u6536\u76ca": 21530.429999999935, "1\u6708-\u6536\u76ca\u7387": 0.019489451560858847, "1\u6708-\u6708\u521d": 1104722.21, "1\u6708-\u6708\u672b": 1126252.64, "1\u6708-\u8f6c\u5165": 0.0, "2\u6708-\u6536\u76ca": 10407.910000000149, "2\u6708-\u6536\u76ca\u7387": 0.00924118588525586, "2\u6708-\u6708\u521d": 1126252.64, "2\u6708-\u6708\u672b": 1136660.55, "2\u6708-\u8f6c\u5165": 0.0, "3\u6708-\u6536\u76ca": -35262.51000000001, "3\u6708-\u6536\u76ca\u7387": -0.031022903011809468, "3\u6708-\u6708\u521d": 1136660.55, "3\u6708-\u6708\u672b": 1101398.04, "3\u6708-\u8f6c\u5165": 0.0, "4\u6708-\u6536\u76ca": 45013.909999999916, "4\u6708-\u6536\u76ca\u7387": 0.040869793085885564, "4\u6708-\u6708\u521d": 1101398.04, "4\u6708-\u6708\u672b": 1146411.95, "4\u6708-\u8f6c\u5165": 0.0, "5\u6708-\u6536\u76ca": 41560.91000000015, "5\u6708-\u6536\u76ca\u7387": 0.036253032777615546, "5\u6708-\u6708\u521d": 1146411.95, "5\u6708-\u6708\u672b": 1187972.86, "5\u6708-\u8f6c\u5165": 0.0, "6\u6708-\u6536\u76ca": 73353.86999999988, "6\u6708-\u6536\u76ca\u7387": 0.06174709243778505, "6\u6708-\u6708\u521d": 1187972.86, "6\u6708-\u6708\u672b": 1286290.73, "6\u6708-\u8f6c\u5165": 24964.0}, "name": "\u57fa\u91d1"}, {"all_data": {"1\u6708-\u6536\u76ca": 13302.099999999977, "1\u6708-\u6536\u76ca\u7387": 0.03678729575142831, "1\u6708-\u6708\u521d": 361594.94, "1\u6708-\u6708\u672b": 374897.04, "1\u6708-\u8f6c\u5165": 0.0, "2\u6708-\u6536\u76ca": 913.710000000021, "2\u6708-\u6536\u76ca\u7387": 0.002437229165639774, "2\u6708-\u6708\u521d": 374897.04, "2\u6708-\u6708\u672b": 375810.75, "2\u6708-\u8f6c\u5165": 0.0, "3\u6708-\u6536\u76ca": -12297.099999999977, "3\u6708-\u6536\u76ca\u7387": -0.032721522734514584, "3\u6708-\u6708\u521d": 375810.75, "3\u6708-\u6708\u672b": 363513.65, "3\u6708-\u8f6c\u5165": 0.0, "4\u6708-\u6536\u76ca": 23753.25999999995, "4\u6708-\u6536\u76ca\u7387": 0.06534351598626338, "4\u6708-\u6708\u521d": 363513.65, "4\u6708-\u6708\u672b": 387266.91, "4\u6708-\u8f6c\u5165": 0.0, "5\u6708-\u6536\u76ca": 13080.669999999984, "5\u6708-\u6536\u76ca\u7387": 0.033776885301147946, "5\u6708-\u6708\u521d": 387266.91, "5\u6708-\u6708\u672b": 580347.58, "5\u6708-\u8f6c\u5165": 180000.0, "6\u6708-\u6536\u76ca": 20974.300000000047, "6\u6708-\u6536\u76ca\u7387": 0.0361409278212206, "6\u6708-\u6708\u521d": 580347.58, "6\u6708-\u6708\u672b": 601321.88, "6\u6708-\u8f6c\u5165": 0.0}, "name": "\u62db\u5546\u8bc1\u5238"}, {"all_data": {"1\u6708-\u6536\u76ca": 10835.540000000008, "1\u6708-\u6536\u76ca\u7387": 0.04889039671259943, "1\u6708-\u6708\u521d": 221629.21, "1\u6708-\u6708\u672b": 232464.75, "1\u6708-\u8f6c\u5165": 0.0, "2\u6708-\u6536\u76ca": 2420.7600000000093, "2\u6708-\u6536\u76ca\u7387": 0.010413449781095884, "2\u6708-\u6708\u521d": 232464.75, "2\u6708-\u6708\u672b": 234885.51, "2\u6708-\u8f6c\u5165": 0.0, "3\u6708-\u6536\u76ca": -4126.350000000006, "3\u6708-\u6536\u76ca\u7387": -0.017567494904219532, "3\u6708-\u6708\u521d": 234885.51, "3\u6708-\u6708\u672b": 230759.16, "3\u6708-\u8f6c\u5165": 0.0, "4\u6708-\u6536\u76ca": 1787.5199999999895, "4\u6708-\u6536\u76ca\u7387": 0.007746258046701112, "4\u6708-\u6708\u521d": 230759.16, "4\u6708-\u6708\u672b": 232546.68, "4\u6708-\u8f6c\u5165": 0.0, "5\u6708-\u6536\u76ca": 12629.550000000017, "5\u6708-\u6536\u76ca\u7387": 0.054309741166805814, "5\u6708-\u6708\u521d": 232546.68, "5\u6708-\u6708\u672b": 245176.23, "5\u6708-\u8f6c\u5165": 0.0, "6\u6708-\u6536\u76ca": -5887.850000000006, "6\u6708-\u6536\u76ca\u7387": -0.02401476684750396, "6\u6708-\u6708\u521d": 245176.23, "6\u6708-\u6708\u672b": 239288.38, "6\u6708-\u8f6c\u5165": 0.0}, "name": "\u4e1c\u65b9\u8d22\u5bcc"}, {"all_data": {"1\u6708-\u6536\u76ca": 45668.07, "1\u6708-\u6536\u76ca\u7387": 0.11, "1\u6708-\u6708\u521d": 1687946.36, "1\u6708-\u6708\u672b": 1733614.43, "1\u6708-\u8f6c\u5165": 0.0, "2\u6708-\u6536\u76ca": 13742.38, "2\u6708-\u6536\u76ca\u7387": 0.02, "2\u6708-\u6708\u521d": 1733614.43, "2\u6708-\u6708\u672b": 1747356.81, "2\u6708-\u8f6c\u5165": 0.0, "3\u6708-\u6536\u76ca": -51685.96, "3\u6708-\u6536\u76ca\u7387": -0.08, "3\u6708-\u6708\u521d": 1747356.81, "3\u6708-\u6708\u672b": 1695670.85, "3\u6708-\u8f6c\u5165": 0.0, "4\u6708-\u6536\u76ca": 70554.69, "4\u6708-\u6536\u76ca\u7387": 0.11, "4\u6708-\u6708\u521d": 1695670.85, "4\u6708-\u6708\u672b": 1766225.54, "4\u6708-\u8f6c\u5165": 0.0, "5\u6708-\u6536\u76ca": 67271.13, "5\u6708-\u6536\u76ca\u7387": 0.12, "5\u6708-\u6708\u521d": 1766225.54, "5\u6708-\u6708\u672b": 2013496.67, "5\u6708-\u8f6c\u5165": 180000.0, "6\u6708-\u6536\u76ca": 88440.32, "6\u6708-\u6536\u76ca\u7387": 0.07, "6\u6708-\u6708\u521d": 2013496.67, "6\u6708-\u6708\u672b": 2126900.99, "6\u6708-\u8f6c\u5165": 24964.0}, "name": "\u6c47\u603b"}];
+            const endMonthColumns = ["1\u6708-\u6708\u672b", "2\u6708-\u6708\u672b", "3\u6708-\u6708\u672b", "4\u6708-\u6708\u672b", "5\u6708-\u6708\u672b", "6\u6708-\u6708\u672b"];
+            
+            if (!assetTrendData || !endMonthColumns || endMonthColumns.length === 0) return;
+            
+            // 提取时间标签，包含起始日期
+            const months = ["01", "02", "03", "04", "05", "06"];
+            const startDate = months.length > 0 ? months[0] : '';
+            const endLabels = endMonthColumns.map(col => col.replace('月末', ''));
+            const labels = [startDate.replace('月末', '')].concat(endLabels);
+            
+            // 准备数据集
+            const datasets = [];
+            const colors = [
+                '#165DFF', '#36CFC9', '#52C41A', '#FAAD14', '#F5222D', 
+                '#722ED1', '#EB0AA4', '#FF7D00', '#0FC6C2', '#1890FF'
+            ];
+            
+            // 添加汇总数据
+         /*   const summaryData = assetTrendData.find(asset => asset.name === '汇总');
+            if (summaryData) {
+                datasets.push({
+                        label: '总资产',
+                        data: [1687946.36].concat(endMonthColumns.map(col => summaryData.all_data[col])),
+                        borderColor: '#165DFF',
+                        backgroundColor: 'rgba(22, 93, 255, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#165DFF',
+                        tension: 0.2,
+                        fill: false,
+                        order: 1
+                    });
+            }*/
+            
+            if (type === 'all') {
+                const summaryData = assetTrendData.find(asset => asset.name === '汇总');
+                if (summaryData) {
+                    datasets.push({
+                        label: '总资产',
+                        data: [1687946.36].concat(endMonthColumns.map(col => summaryData.all_data[col])),
+                        borderColor: '#165DFF',
+                        backgroundColor: 'rgba(22, 93, 255, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#165DFF',
+                        tension: 0.2,
+                        fill: false,
+                        order: 1
+                });
+            }
+                // 显示所有资产
+          /*      const otherAssets = assetTrendData
+                    .filter(asset => asset.name == '汇总')
+                    .sort((a, b) => {
+                        const lastColumn = endMonthColumns[endMonthColumns.length - 1];
+                        return b.all_data[lastColumn] - a.all_data[lastColumn];
+                    });
+                
+                  otherAssets.forEach((asset, index) => {
+                    datasets.push({
+                        label: asset.name,
+                        data: endMonthColumns.map(col => asset.all_data[col]),
+                        borderColor: colors[(index + 1) % colors.length],
+                        backgroundColor: 'transparent',
+                        borderWidth: 1.5,
+                        pointBackgroundColor: colors[(index + 1) % colors.length],
+                        tension: 0.2,
+                        fill: false,
+                        order: 2,
+                        hidden: index > 4  // 默认隐藏前5个之后的资产
+                    });
+                }); */
+            } else if (type === 'main'){
+                // 显示主要资产
+                const mainAssets = assetTrendData
+                    .filter(asset => asset.name == '基金')
+                    .sort((a, b) => {
+                        const lastColumn = endMonthColumns[endMonthColumns.length - 1];
+                        return b.all_data[lastColumn] - a.all_data[lastColumn];
+                    })
+                    .slice(0, 5);
+                
+                mainAssets.forEach((asset, index) => {
+                    datasets.push({
+                        label: asset.name,
+                        //data: endMonthColumns.map(col => asset.all_data[col]),
+                        data: [1104722.21].concat(endMonthColumns.map(col => asset.all_data[col])),                        
+                        borderColor: colors[(index + 1) % colors.length],
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        pointBackgroundColor: colors[(index + 1) % colors.length],
+                        tension: 0.2,
+                        fill: false,
+                        order: 2
+                    });
+                });
+                } else if (type === 'cmc'){
+                // 显示主要资产
+                const mainAssets = assetTrendData
+                    .filter(asset => asset.name == '招商证券')
+                    .sort((a, b) => {
+                        const lastColumn = endMonthColumns[endMonthColumns.length - 1];
+                        return b.all_data[lastColumn] - a.all_data[lastColumn];
+                    })
+                    .slice(0, 5);
+                
+                mainAssets.forEach((asset, index) => {
+                    datasets.push({
+                        label: asset.name,
+                        //data: endMonthColumns.map(col => asset.all_data[col]),
+                        data: [361594.94].concat(endMonthColumns.map(col => asset.all_data[col])),     
+                        borderColor: colors[(index + 1) % colors.length],
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        pointBackgroundColor: colors[(index + 1) % colors.length],
+                        tension: 0.2,
+                        fill: false,
+                        order: 2
+                    });
+                });
+                } else if (type === 'eastmoney'){
+                // 显示主要资产
+                const mainAssets = assetTrendData
+                    .filter(asset => asset.name == '东方财富')
+                    .sort((a, b) => {
+                        const lastColumn = endMonthColumns[endMonthColumns.length - 1];
+                        return b.all_data[lastColumn] - a.all_data[lastColumn];
+                    })
+                    .slice(0, 5);
+                
+                mainAssets.forEach((asset, index) => {
+                    datasets.push({
+                        label: asset.name,
+                        //data: endMonthColumns.map(col => asset.all_data[col]),
+                        data: [221629.21].concat(endMonthColumns.map(col => asset.all_data[col])),     
+                        borderColor: colors[(index + 1) % colors.length],
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        pointBackgroundColor: colors[(index + 1) % colors.length],
+                        tension: 0.2,
+                        fill: false,
+                        order: 2
+                    });
+                });
+            }
+            
+            // 更新图表数据
+            chart.data.labels = labels;
+            chart.data.datasets = datasets;
+            chart.update();
+            
+            // 更新按钮状态
+            document.querySelectorAll('[onclick="showAssetTrend(\'all\')"]')[0].classList.toggle('active', type === 'all');
+            document.querySelectorAll('[onclick="showAssetTrend(\'main\')"]')[0].classList.toggle('active', type === 'main');
+            document.querySelectorAll('[onclick="showAssetTrend(\'cmc\')"]')[0].classList.toggle('active', type === 'cmc');
+            document.querySelectorAll('[onclick="showAssetTrend(\'eastmoney\')"]')[0].classList.toggle('active', type === 'eastmoney');
+        }
+        
+        // 显示不同的标签页内容
+        function showTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            const activeTab = document.getElementById(tabName);
+            if (activeTab) {
+                activeTab.classList.remove('hidden');
+            }
+            
+            // 更新按钮状态
+            document.querySelectorAll(`[onclick="showTab('assetData')"]`)[0].classList.toggle('active', tabName === 'assetData');
+            document.querySelectorAll(`[onclick="showTab('monthlyData')"]`)[0].classList.toggle('active', tabName === 'monthlyData');
+        }
+    </script>
+</body>
+</html>

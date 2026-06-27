@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>操作错误</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center">
+    <div class="bg-white rounded-xl shadow-lg p-8 max-w-md w-full mx-4">
+        <div class="text-center">
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fa fa-exclamation-triangle text-red-500 text-2xl"></i>
+            </div>
+            
+            <h2 class="text-xl font-bold text-gray-800 mb-4">操作出错</h2>
+            <p class="text-gray-600 mb-8">{{ message }}</p>
+            
+            <div class="flex flex-col space-y-3">
+                <a href="{{ url_for('upload_file') }}" class="bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                    <i class="fa fa-home mr-2"></i> 返回首页
+                </a>
+                <button onclick="history.back()" class="bg-gray-200 text-gray-700 py-3 px-6 rounded-lg font-medium hover:bg-gray-300 transition-colors">
+                    <i class="fa fa-arrow-left mr-2"></i> 返回上一页
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

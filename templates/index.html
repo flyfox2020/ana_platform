@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金融数据分析平台 - 上传数据</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-12 max-w-3xl">
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <div class="text-center mb-8">
+                <i class="fa fa-line-chart text-blue-600 text-4xl mb-4"></i>
+                <h1 class="text-2xl font-bold text-gray-800">金融数据分析平台</h1>
+                <p class="text-gray-500 mt-2">上传Excel文件分析资产数据</p>
+            </div>
+            
+            <form method="POST" enctype="multipart/form-data" class="space-y-6">
+                <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-500 transition-colors">
+                    <input type="file" name="file" id="fileInput" class="hidden" accept=".xlsx,.xls">
+                    <label for="fileInput" class="cursor-pointer">
+                        <i class="fa fa-file-excel-o text-5xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-600">点击或拖拽Excel文件到此处</p>
+                        <p class="text-sm text-gray-400 mt-2">支持格式：.xlsx 或 .xls（需包含"2025"工作表）</p>
+                    </label>
+                </div>
+                
+                <button type="submit" class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center">
+                    <i class="fa fa-upload mr-2"></i> 上传并分析数据
+                </button>
+            </form>
+            
+            <div class="mt-8 pt-6 border-t border-gray-100">
+                <h3 class="font-medium text-gray-700 mb-3">数据格式要求</h3>
+                <ul class="text-sm text-gray-600 space-y-2">
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                        <span>Excel需包含名为"2025"的工作表</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                        <span>第一行和第二行作为列标签（多级表头）</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                        <span>第一列作为行标签（资产类别）</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fa fa-check-circle text-green-500 mt-1 mr-2"></i>
+                        <span>包含"月初"、"转入"、"月末"、"收益"、"收益率"等字段</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
