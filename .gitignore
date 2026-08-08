@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# 调试产物（开发过程中生成的 HTML / 日志快照）
+debug_*.html
+
+# 上传文件：默认忽略（运行时落盘区）。如需把样本数据入库请取消注释
+# uploads/
